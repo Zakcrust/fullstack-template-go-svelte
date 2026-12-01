@@ -107,6 +107,7 @@ scripts/  Makefile  docker-compose.yml  .env.example
 | `make docs-serve` | Serve the API reference at :8081 |
 | `make mockups-index` | Rebuild `docs/design/mockups/INDEX.md` |
 | `make skills-update` | Refresh the vendored antislop skills |
+| `make prod-build` / `prod-migrate` / `prod-up` | Build, migrate and start the UAT/production container (see below) |
 | `make verify` | Generated-code check, lint, tests, API lint, schema drift check |
 
 ## Rules the agent follows
@@ -133,6 +134,21 @@ Copy `.env.example` to `.env` (done by `make setup`). Only variable names are co
 
 The backend does not read the auth variables until `REQ-001` is implemented.
 
+## Deploying to UAT or production
+
+Local development is unchanged. For UAT or production, run the backend as a container with `docker-compose.prod.yml`:
+
+```bash
+cp .env.prod.example .env.prod      # use .env.uat for UAT; both are git-ignored
+# fill in DATABASE_URL, API_IMAGE, API_TAG, ...
+make prod-build ENV_FILE=.env.prod
+make prod-migrate ENV_FILE=.env.prod
+make prod-up ENV_FILE=.env.prod     # WITH_DB=1 adds a bundled, unpublished PostgreSQL
+                                    # WITH_WEB=1 (build and up) adds the SvelteKit container
+```
+
+The images are distroless, non-root and read-only, with health checks, and they listen on `127.0.0.1` (`API_PORT`, `WEB_PORT`) so a reverse proxy can sit in front. Migrations ship in their own image. Full guide, release order and the list of things not covered yet: `.agents/docs/deployment.md`.
+
 ## Viewing the API reference
 
 `make docs-serve` serves `docs/api/` and renders `openapi.yaml` with Stoplight Elements. The page loads the Elements script from unpkg, so it needs internet access.
@@ -145,7 +161,7 @@ The backend does not read the auth variables until `REQ-001` is implemented.
 
 ## Known gaps
 
-- The Go backend skeleton and the Makefile database targets were written without a Go toolchain in the authoring environment. Run `make setup && make db-up && make migrate-up && make verify` once to confirm they work on your machine, and fix anything that fails.
+- The Go code passes `go vet` and `go test` (run in a Go 1.24 container) and the production container was run end to end with a bundled database. The dev flow (`make setup`, host-run migrations, `golangci-lint`, a full `make verify`) has not been run. Run `make setup && make db-up && make migrate-up && make verify` once and fix anything that fails.
 - Go library choices for auth (argon2id, OIDC client, rate limiter) are not made yet.
 
 ## Licenses

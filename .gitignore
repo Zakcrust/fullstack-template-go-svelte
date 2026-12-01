@@ -7,3 +7,6 @@ build/
 coverage/
 backend/bin/
 docs/design/mockups/**/screenshots/*.tmp.png
+.env.*
+!.env.example
+!.env.prod.example

@@ -8,6 +8,7 @@ import (
 	"os"
 	"os/signal"
 	"syscall"
+	"time"
 
 	"example.com/app/backend/internal/health"
 	"example.com/app/backend/internal/platform/config"
@@ -19,6 +20,12 @@ func main() {
 	if err != nil {
 		slog.Error("load config", "err", err)
 		os.Exit(1)
+	}
+	if len(os.Args) > 1 && os.Args[1] == "healthcheck" {
+		if err := httpx.Healthcheck("http://127.0.0.1:"+cfg.Port+"/v1/health", 3*time.Second); err != nil {
+			os.Exit(1)
+		}
+		return
 	}
 	log := httpx.NewLogger(cfg.Env)
 

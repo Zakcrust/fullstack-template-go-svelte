@@ -9,7 +9,11 @@ OAPI_TS          := openapi-typescript@7.13.0
 SPECTRAL         := @stoplight/spectral-cli@6.17.1
 
 .DEFAULT_GOAL := help
-.PHONY: help init setup dev dev-api dev-web db-up db-down migrate-up migrate-down migrate-new gen db-ddl db-ddl-check \
+ENV_FILE ?= .env.prod
+PROD := ENV_FILE=$(ENV_FILE) ./scripts/compose-prod.sh
+PROD_PROFILES := $(if $(WITH_DB),--profile bundled-db) $(if $(WITH_WEB),--profile web)
+
+.PHONY: prod-build prod-migrate prod-up prod-down prod-logs prod-ps help init setup dev dev-api dev-web db-up db-down migrate-up migrate-down migrate-new gen db-ddl db-ddl-check \
         lint lint-api lint-web test test-api test-web docs-lint docs-serve mockups-index skills-update verify
 
 help: ## List targets
@@ -83,3 +87,16 @@ verify: ## The DoD gate
 	  [ "$$before" = "$$after" ] || { echo "generated code was stale and is now regenerated: review it and rerun"; exit 1; }
 	$(MAKE) lint test docs-lint
 	@if docker compose ps --status running db 2>/dev/null | grep -q db; then $(MAKE) db-ddl-check; else echo "SKIPPED db-ddl-check (db not running: make db-up migrate-up)"; fi
+
+prod-build: ## Build UAT/prod images (ENV_FILE=.env.uat|.env.prod, WITH_WEB=1 adds the web image)
+	$(PROD) $(PROD_PROFILES) build api migrate $(if $(WITH_WEB),web)
+prod-migrate: ## Apply migrations with the migrate image
+	$(PROD) run --rm migrate up
+prod-up: ## Start the API (WITH_WEB=1 adds the web app, WITH_DB=1 the bundled database)
+	$(PROD) $(PROD_PROFILES) up -d --wait $(if $(WITH_DB),db) api $(if $(WITH_WEB),web)
+prod-down: ## Stop UAT/prod containers (data volume kept)
+	$(PROD) --profile bundled-db --profile web --profile tools down
+prod-logs: ## Follow API (and web) logs
+	$(PROD) --profile web logs -f api web
+prod-ps: ## Show UAT/prod container status
+	$(PROD) --profile bundled-db --profile web ps

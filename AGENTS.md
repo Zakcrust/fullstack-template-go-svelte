@@ -30,7 +30,7 @@ make docs-serve   # Stoplight Elements at :8081 (docs/api)
 make verify       # lint + test + spec/doc drift checks (the DoD gate)
 ```
 
-Other targets: `make gen` (sqlc + TS API types), `make db-ddl` (dump schema to `docs/database/schema.sql`), `make mockups-index`. See `Makefile`.
+Other targets: `make prod-build|prod-migrate|prod-up` (UAT/prod container, see `deployment.md`), `make gen` (sqlc + TS API types), `make db-ddl` (dump schema to `docs/database/schema.sql`), `make mockups-index`. See `Makefile`.
 
 ## Workflows (`.agents/workflows/`)
 
@@ -54,6 +54,7 @@ Order: `mockup` (if needed) → `01-spec` → `02-backend` → `03-frontend` →
 | `frontend.md` | Writing Svelte: runes, state, services, components, testing |
 | `docs-standards.md` | ERD, DDL, diagrams, OpenAPI, ADR, requirement formats |
 | `workflow.md` | Branching, commits, PR template, definition of done |
+| `deployment.md` | Building, migrating and running the backend container on UAT/production |
 | `extending.md` | A rule does not fit, or the need is not covered (realtime, jobs, uploads, multi-tenant, other DB) |
 
 ## Skills (`.agents/skills/`)
