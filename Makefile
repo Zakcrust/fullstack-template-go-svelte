@@ -1,0 +1,85 @@
+SHELL := /bin/bash
+-include .env
+export
+
+GOOSE_VERSION    := v3.24.1
+SQLC_VERSION     := v1.28.0
+GOLANGCI_VERSION := v2.1.6
+OAPI_TS          := openapi-typescript@7.13.0
+SPECTRAL         := @stoplight/spectral-cli@6.17.1
+
+.DEFAULT_GOAL := help
+.PHONY: help init setup dev dev-api dev-web db-up db-down migrate-up migrate-down migrate-new gen db-ddl db-ddl-check \
+        lint lint-api lint-web test test-api test-web docs-lint docs-serve mockups-index skills-update verify
+
+help: ## List targets
+	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  %-16s %s\n",$$1,$$2}'
+
+init: ## Rename project: make init NAME=myapp
+	@test -n "$(NAME)" || (echo "usage: make init NAME=myapp"; exit 1)
+	grep -rl --exclude-dir={node_modules,.git,.svelte-kit} -e 'example.com/app' -e '<PROJECT>' . | xargs sed -i 's#example.com/app#example.com/$(NAME)#g; s#<PROJECT>#$(NAME)#g'
+
+setup: ## Install deps, tools, git hooks
+	cd backend && go mod download
+	cd frontend && npm ci
+	go install github.com/pressly/goose/v3/cmd/goose@$(GOOSE_VERSION)
+	go install github.com/sqlc-dev/sqlc/cmd/sqlc@$(SQLC_VERSION)
+	go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$(GOLANGCI_VERSION)
+	@test -f .env || cp .env.example .env
+	git config core.hooksPath .githooks
+
+dev: ## API :8080 + web :5173
+	$(MAKE) -j2 dev-api dev-web
+dev-api:
+	cd backend && go run ./cmd/api
+dev-web:
+	cd frontend && npm run dev
+
+db-up: ## Start postgres
+	docker compose up -d db
+db-down:
+	docker compose down
+migrate-up: ## Apply migrations
+	goose -dir backend/db/migrations postgres "$$DATABASE_URL" up
+migrate-down: ## Roll back one migration
+	goose -dir backend/db/migrations postgres "$$DATABASE_URL" down
+migrate-new: ## Create migration: make migrate-new NAME=add_orders
+	goose -dir backend/db/migrations create $(NAME) sql
+
+gen: ## sqlc + TS API types from openapi.yaml
+	cd backend && if ls db/queries/*.sql >/dev/null 2>&1; then sqlc generate; fi
+	cd frontend && npx --yes $(OAPI_TS) ../docs/api/openapi.yaml -o src/lib/api/schema.d.ts
+
+db-ddl: ## Dump schema to docs/database/schema.sql
+	docker compose exec -T db pg_dump -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" --schema-only --no-owner --no-privileges > docs/database/schema.sql
+db-ddl-check: ## Fail if schema.sql differs from the migrated database
+	docker compose exec -T db pg_dump -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" --schema-only --no-owner --no-privileges | diff -u docs/database/schema.sql -
+
+lint: lint-api lint-web ## Lint both sides
+lint-api:
+	cd backend && gofmt -l . | (! grep .) && golangci-lint run ./...
+lint-web:
+	cd frontend && npm run lint && npm run check
+
+test: test-api test-web ## Test both sides
+test-api:
+	cd backend && go test -race ./...
+test-web:
+	cd frontend && npm run test:unit -- --run
+
+docs-lint: ## Lint OpenAPI with Spectral
+	npx --yes $(SPECTRAL) lint docs/api/openapi.yaml --ruleset docs/api/.spectral.yaml --fail-severity=warn
+docs-serve: ## Stoplight Elements at http://localhost:8081
+	@echo "http://localhost:8081"; python3 -m http.server 8081 --directory docs/api
+
+mockups-index: ## Rebuild docs/design/mockups/INDEX.md
+	./scripts/mockups-index.sh
+
+skills-update: ## Refresh vendored antislop skills
+	./scripts/skills-update.sh
+
+verify: ## The DoD gate
+	@before=$$(./scripts/gen-hash.sh); $(MAKE) --no-print-directory gen; after=$$(./scripts/gen-hash.sh); \
+	  [ "$$before" = "$$after" ] || { echo "generated code was stale and is now regenerated: review it and rerun"; exit 1; }
+	$(MAKE) lint test docs-lint
+	@if docker compose ps --status running db 2>/dev/null | grep -q db; then $(MAKE) db-ddl-check; else echo "SKIPPED db-ddl-check (db not running: make db-up migrate-up)"; fi
