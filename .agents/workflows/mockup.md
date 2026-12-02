@@ -4,7 +4,7 @@ Produces approved, referenceable UI mockups. It runs on its own, before or besid
 
 **Inputs:** a feature idea or a draft `REQ-###`, brand notes if any.
 **Outputs:** `DESIGN.md` (first run only), `docs/design/mockups/MK-###-slug/`, updated `docs/design/mockups/INDEX.md`.
-**Skills:** `antislop`, `antislop-ui`, `antislop-human`, `antislop-layoutmobile`, `antislop-copywriting` (all in `.agents/skills/`). Optional: `design-taste-frontend`, `imagegen-frontend-web`, `antislop-pixel` (when the user supplies a reference).
+**Skills:** `antislop`, `antislop-ui`, `antislop-human`, `antislop-layoutmobile`, `antislop-copywriting`, `antislop-extended-ux` (all in `.agents/skills/`). Optional: `design-taste-frontend`, `imagegen-frontend-web`, `antislop-pixel` (when the user supplies a reference).
 
 ## Steps
 
@@ -38,18 +38,20 @@ Components used (shared vs feature-specific):
 Data fields -> API fields (operationId.field), TBD if the API does not exist yet:
 Responsive behavior:
 Accessibility notes (focus order, landmarks, contrast pairs):
-Copy (final text, from antislop-copywriting):
+Mode per screen (operate | persuade):
+Copy inventory (antislop-extended-ux table: location, text, role, words, why it stays; words before and after cuts):
 Open questions (TBD-*):
 ```
 
 Rules:
 - Use only tokens from `DESIGN.md`. Do not invent colors, fonts or stats.
 - No placeholder lorem ipsum, fake logos, fake testimonials or invented metrics. Use clearly marked sample data.
+- Draft each screen with titles, labels, data, actions and states only. Add explanatory text back one string at a time, each with a reason (`antislop-extended-ux` U-01). Stay inside its budgets unless `DESIGN.md` sets others.
 - Reuse the component set from earlier mockups. A new component is called out in `notes.md`.
 - If the user gives a screenshot, link or recording, use `antislop-pixel` to measure it instead of guessing.
 
 ### 4. Gate
-Run the antislop Delivery Gate on each mockup and include the PASS/FAIL report at the bottom of `notes.md`. Fix every FAIL. Check at 360 and 1280 px.
+Run the antislop Delivery Gate and the `antislop-extended-ux` supplement on each mockup and include both PASS/FAIL reports at the bottom of `notes.md`. Fix every FAIL. Check at 360 and 1280 px.
 
 ### 5. Approval
 Show the user the mockups (path, screenshots). On "approved", set `Status: approved` in `notes.md` and run `make mockups-index`. If the user asks for changes, edit in place; if a change alters an approved mockup's meaning, bump to `MK-###` revision `r2` in `notes.md`, do not silently overwrite.

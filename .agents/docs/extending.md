@@ -10,6 +10,7 @@ Every rule in this template is a default, not a law. The user can change any of 
 | Verify at 360 / 768 / 1280 px | Desktop-only or kiosk product | Declare the supported viewports in `DESIGN.md` and the requirement; verify those. |
 | Tailwind tokens only, default palette cleared | Runtime colors (user themes, charts, third-party embeds) | Set a CSS custom property at runtime via `style`, consumed by a token-based class. Add the extra palette to `DESIGN.md` first. No raw hex in components. |
 | antislop Delivery Gate = PASS | A FAIL the user knowingly accepts | The user approves in writing; list the waived items and the reason in the PR. |
+| `antislop-extended-ux` word budgets | A product that needs more text (education, onboarding, regulated flows) | Set the screen to `persuade` or list the new budgets in `DESIGN.md` under Copy density. The user approves. |
 | Postgres, pgx, sqlc, goose | Another database or a different data-access style | ADR, then update `stack.md`, `backend.md`, `Makefile`, `docker-compose.yml`. The layer rules do not change. |
 | `net/http` mux | Team prefers chi or another router | ADR; handlers keep the same shape. Only `main.go` and `platform/httpx` change. |
 | Single-tenant | Multi-tenant requested | New ADR superseding 0002: `tenant_id` migration on user-owned tables, `Principal` carries the tenant, repository queries scope by it. |

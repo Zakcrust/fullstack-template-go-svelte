@@ -31,7 +31,7 @@ Load the `svelte-core-bestpractices` skill when editing components, and `antislo
 - Start from the mockup: `docs/design/mockups/MK-###`. Cite the ID in the component's PR and test.
 - Styling is Tailwind v4 (ADR 0001). Tokens from `DESIGN.md` live in `shared/ui/tokens.css` under `@theme`; the default palette is cleared. Use token utilities only. No arbitrary color/font values, no `@apply` for repeated patterns (make a component). Runtime colors go through a CSS custom property (see `extending.md`).
 - Mobile first by default. Verify at the viewports declared in `DESIGN.md`/the requirement, default 360, 768, 1280 px (`antislop-layoutmobile`). Keyboard, focus, contrast (`antislop-human`).
-- Copy follows `antislop-copywriting`. No invented stats, logos, testimonials.
+- Copy follows `antislop-copywriting` (tone) and `antislop-extended-ux` (amount). No invented stats, logos, testimonials. No explanatory text the mockup does not have. Default to the minimum: title, label, data, action.
 - Every async view has loading, empty, error and success states.
 
 ## Testing

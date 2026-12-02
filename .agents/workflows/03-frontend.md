@@ -1,7 +1,7 @@
 # Workflow 03: frontend
 
 **Goal:** Svelte implementation that matches the approved mockups and the API contract.
-**Read:** `architecture.md`, `frontend.md`. **Load skills:** `svelte-core-bestpractices`, `antislop`, `antislop-ui`, `antislop-human`, `antislop-layoutmobile`, `antislop-copywriting`.
+**Read:** `architecture.md`, `frontend.md`. **Load skills:** `svelte-core-bestpractices`, `antislop`, `antislop-ui`, `antislop-human`, `antislop-layoutmobile`, `antislop-copywriting`, `antislop-extended-ux`.
 
 ## Preconditions
 - Requirement approved, mockups `MK-###` approved, `openapi.yaml` merged (or mocked, flagged in the PR).
@@ -17,7 +17,8 @@
 7. **States.** Loading, empty, error, success, and permission states for each async view, as drawn in the mockup.
 8. **Compare to mockup** at the declared viewports (default 360, 768, 1280 px). Capture screenshots next to the mockup's.
 9. **Quality pass:** keyboard path, focus visible, contrast (`antislop-human`), reflow and tap targets (`antislop-layoutmobile`), copy (`antislop-copywriting`).
-10. **Delivery Gate.** Run the antislop gate. Fix FAILs. Paste the report.
+    **Copy diff.** Every visible string must exist in the mockup's copy inventory. Text the mockup lacks is removed or sent back to the mockup. Fill the `antislop-extended-ux` inventory for strings added in code (states, errors, toasts).
+10. **Delivery Gate.** Run the antislop gate plus the `antislop-extended-ux` supplement. Fix FAILs. Paste both reports.
 11. **e2e.** Playwright test for the main path of each requirement plus an axe check.
 12. **Verify** with `04-verify`.
 
@@ -27,4 +28,5 @@
 - [ ] Only repositories import from `lib/api`
 - [ ] Unit, component and e2e tests pass
 - [ ] antislop Delivery Gate = PASS, report included
+- [ ] `antislop-extended-ux` supplement = PASS, copy inventory included, no text beyond the mockup's
 - [ ] `make verify` output pasted

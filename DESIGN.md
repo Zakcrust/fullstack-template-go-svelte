@@ -49,5 +49,8 @@ TBD-optional.
 ## Component notes
 TBD-optional: buttons, inputs, tables, empty states.
 
+## Copy density
+TBD-important: per screen kind, `operate` (minimal, default for app screens) or `persuade`. List any override of the default word budgets in `.agents/skills/antislop-extended-ux/SKILL.md`, and any text the product wants on every screen (for example a greeting). Everything else follows the defaults.
+
 ## Do / Don't
 TBD-important: project-specific rules on top of antislop.

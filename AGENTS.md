@@ -10,7 +10,7 @@ These are defaults. The user may change any of them; never work around one silen
 2. **Contract first.** `docs/api/openapi.yaml` is the source of truth for HTTP. Change the spec first, then the code. Never hand-edit `frontend/src/lib/api/schema.d.ts`.
 3. **Schema only through migrations.** DDL changes go in `backend/db/migrations/`. Update `docs/database/erd.md` and `data-dictionary.md` in the same change.
 4. **UI follows mockups.** Every screen implemented cites a mockup ID (`MK-###`) from `docs/design/mockups/`. No mockup means run the `mockup` workflow first (or the user waives it in the requirement). Never invent layout.
-5. **Anti-slop applies to all UI and copy.** Load `.agents/skills/antislop` + `antislop-ui` before UI work. Run its Delivery Gate and put the PASS/FAIL report in the PR.
+5. **Anti-slop applies to all UI and copy.** Load `.agents/skills/antislop` + `antislop-ui` + `antislop-extended-ux` before UI work. Every visible string needs a reason; default is no explanatory text. Run the Delivery Gate and the extended-ux supplement and put both PASS/FAIL reports and the copy inventory in the PR.
 6. **Layer direction is one-way.** Backend: `handler → service → repository`. Frontend: `routes → features → shared`. See `architecture.md`.
 7. **Never invent** endpoints, env vars, commands, columns or colors. Unknown means `TBD-critical|important|optional` in the doc and a question to the user.
 8. **Secrets** are env var names only (`.env.example`). Never commit values.
@@ -59,7 +59,9 @@ Order: `mockup` (if needed) → `01-spec` → `02-backend` → `03-frontend` →
 
 ## Skills (`.agents/skills/`)
 
-`antislop` (core filter, always with UI/copy work), `antislop-ui`, `antislop-human` (a11y), `antislop-layoutmobile` (responsive), `antislop-copywriting`, `antislop-code` (comment hygiene), `antislop-pixel` (measure a reference into HTML/CSS). Vendored from github.com/miqdadbadjuber/anti-slop (MIT, license in `.agents/skills/ANTISLOP-LICENSE`). Update with `make skills-update`.
+`antislop` (core filter, always with UI/copy work), `antislop-ui`, `antislop-human` (a11y), `antislop-layoutmobile` (responsive), `antislop-copywriting` (tone of prose), `antislop-code` (comment hygiene), `antislop-pixel` (measure a reference into HTML/CSS). Vendored from github.com/miqdadbadjuber/anti-slop (MIT, license in `.agents/skills/ANTISLOP-LICENSE`). Update with `make skills-update`.
+
+`antislop-extended-ux` is local to this template, not vendored. It limits how much text and redundant UI a screen carries (over-explaining, restated headings, padded empty/error states) with word budgets and a copy inventory. `make skills-update` does not touch it.
 
 UI direction comes from `DESIGN.md`. antislop filters, it does not choose a style.
 
@@ -73,5 +75,5 @@ This repo is a template. `DESIGN.md` is empty (`STATUS: TEMPLATE`) and no mockup
 - [ ] Requirement, mockup ID, OpenAPI operation and test trace to each other
 - [ ] ERD, data dictionary and DDL match migrations (no drift)
 - [ ] Swagger renders in Stoplight Elements without errors
-- [ ] UI matches its mockup at mobile and desktop widths; antislop Delivery Gate = PASS
+- [ ] UI matches its mockup at mobile and desktop widths; antislop Delivery Gate = PASS; `antislop-extended-ux` = PASS with copy inventory
 - [ ] ADR written for any hard-to-reverse decision
